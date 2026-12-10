@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <customer_sign_in>
+            <protection>
+                <alerts_enabled>0</alerts_enabled>
+                <team_recipients/>
+                <alert_sender_identity>general</alert_sender_identity>
+                <template_factor_added>customer_sign_in_protection_template_factor_added</template_factor_added>
+                <template_factor_removed>customer_sign_in_protection_template_factor_removed</template_factor_removed>
+                <template_recovery_code_used>customer_sign_in_protection_template_recovery_code_used</template_recovery_code_used>
+                <template_account_locked>customer_sign_in_protection_template_account_locked</template_account_locked>
+                <country_header/>
+                <city_header/>
+                <ip_failures_per_hour>30</ip_failures_per_hour>
+            </protection>
+        </customer_sign_in>
+    </default>
+</config>

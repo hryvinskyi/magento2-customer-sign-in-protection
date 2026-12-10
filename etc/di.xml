@@ -1,0 +1,172 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\ClientContextProviderInterface" type="Hryvinskyi\CustomerSignInProtection\Model\ClientContextProvider"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\Data\ClientContextInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Data\ClientContext"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\Data\AccountLockInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Data\AccountLock"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\AlertRecipientSourceInterface" type="Hryvinskyi\CustomerSignInProtection\Model\AlertRecipients"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\CustomerAlertDetailsInterface" type="Hryvinskyi\CustomerSignInProtection\Model\CustomerAlertDetails"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Api\AccountLockListenerInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Lockout\AccountLockListeners"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Config\AlertSettingsInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Config\AlertSettings"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Config\ClientHeadersInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Config\ClientHeaders"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Config\NetworkLimitSettingsInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Config\NetworkLimitSettings"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\UserAgentSummaryInterface" type="Hryvinskyi\CustomerSignInProtection\Model\UserAgentSummary"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Alert\AlertMailerInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Alert\TransportAlertMailer"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Alert\AlertVariablesInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Alert\AlertVariables"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Alert\ChangeActorNameInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Alert\NoAdminName"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Lockout\AccountLockStateInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Lockout\SecureDataLockState"/>
+    <preference for="Hryvinskyi\CustomerSignInProtection\Model\Lockout\CustomerRowLockInterface" type="Hryvinskyi\CustomerSignInProtection\Model\Lockout\CustomerRowLock"/>
+
+    <!-- Every pool below is global: an area di.xml that names one of these arguments would replace its list -->
+    <type name="Hryvinskyi\CustomerSignInProtection\Model\AlertRecipients">
+        <arguments>
+            <argument name="sources" xsi:type="array">
+                <item name="team" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Recipients\TeamRecipients</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInProtection\Model\CustomerAlertDetails">
+        <arguments>
+            <argument name="providers" xsi:type="array">
+                <item name="account" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Details\AccountDetails</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignInProtection\Model\Lockout\AccountLockListeners">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="security_alert" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Alert\AccountLockAlert</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The recovery codes tell the factor change listeners, this alert among them, when a code is used -->
+    <type name="Hryvinskyi\CustomerSignInProtection\Model\Alert\FactorChangeAlert">
+        <arguments>
+            <argument name="recoveryCodes" xsi:type="object">Hryvinskyi\CustomerSignInApi\Api\RecoveryCodesInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignIn\Model\Notification\FactorChangeListeners">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="security_alert" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Alert\FactorChangeAlert</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignIn\Model\VerificationAdmissions">
+        <arguments>
+            <argument name="admissions" xsi:type="array">
+                <item name="account_lock" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Lockout\LockAdmission</item>
+                <item name="network_limit" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\IpLimit\IpAdmission</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignIn\Model\VerificationClaims">
+        <arguments>
+            <argument name="claims" xsi:type="array">
+                <item name="account_lockout" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Lockout\SecondStepEntryCounter</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignIn\Model\SignInPassedListeners">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="account_lockout" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Lockout\LockLifter</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\CustomerSignIn\Model\SecondStepFailedListeners">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="network_limit" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\IpLimit\IpFailureCounter</item>
+                <item name="account_lock_alert" xsi:type="object">Hryvinskyi\CustomerSignInProtection\Model\Lockout\LockAlertOnFailure</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The platform reads the failures that lock an account and the minutes of the lock without checking them, while
+         second-step codes count towards them: they are saved only as a whole number of 0 or more, and 0 keeps the
+         platform's meaning -->
+    <virtualType name="Hryvinskyi\CustomerSignInProtection\Model\Config\Backend\LockoutNumberValue"
+                 type="Hryvinskyi\CustomerSignIn\Model\Config\Backend\NumberOfZeroOrMore">
+        <arguments>
+            <argument name="leastMeaning" xsi:type="string" translate="true">0 turns account locking off.</argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Magento\Customer\Model\AuthenticationInterface">
+        <plugin name="hryvinskyi_customer_sign_in_record_lock" type="Hryvinskyi\CustomerSignInProtection\Plugin\RecordLock"/>
+    </type>
+    <type name="Magento\Customer\Api\AccountManagementInterface">
+        <plugin name="hryvinskyi_customer_sign_in_network_limit" type="Hryvinskyi\CustomerSignInProtection\Plugin\LimitPasswordByIp"/>
+    </type>
+
+    <!-- A browser whose user agent also carries another browser's token comes before that browser -->
+    <type name="Hryvinskyi\CustomerSignInProtection\Model\UserAgentSummary">
+        <arguments>
+            <argument name="browsers" xsi:type="array">
+                <item name="edge" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bEdg(e|A|iOS)?/#</item>
+                    <item name="label" xsi:type="string">Edge</item>
+                </item>
+                <item name="opera" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\b(OPR|Opera)/#</item>
+                    <item name="label" xsi:type="string">Opera</item>
+                </item>
+                <item name="samsung" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bSamsungBrowser/#</item>
+                    <item name="label" xsi:type="string">Samsung Internet</item>
+                </item>
+                <item name="firefox" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\b(Firefox|FxiOS)/#</item>
+                    <item name="label" xsi:type="string">Firefox</item>
+                </item>
+                <item name="chrome" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\b(Chrome|CriOS)/#</item>
+                    <item name="label" xsi:type="string">Chrome</item>
+                </item>
+                <item name="safari" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bVersion/[\d.]+.*\bSafari/#</item>
+                    <item name="label" xsi:type="string">Safari</item>
+                </item>
+            </argument>
+            <argument name="platforms" xsi:type="array">
+                <item name="iphone" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\biPhone\b#</item>
+                    <item name="label" xsi:type="string">iPhone</item>
+                </item>
+                <item name="ipad" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\biPad\b#</item>
+                    <item name="label" xsi:type="string">iPad</item>
+                </item>
+                <item name="android" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bAndroid\b#</item>
+                    <item name="label" xsi:type="string">Android</item>
+                </item>
+                <item name="windows" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bWindows\b#</item>
+                    <item name="label" xsi:type="string">Windows</item>
+                </item>
+                <item name="chromeos" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bCrOS\b#</item>
+                    <item name="label" xsi:type="string">ChromeOS</item>
+                </item>
+                <item name="mac" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bMacintosh\b#</item>
+                    <item name="label" xsi:type="string">macOS</item>
+                </item>
+                <item name="linux" xsi:type="array">
+                    <item name="pattern" xsi:type="string">#\bLinux\b#</item>
+                    <item name="label" xsi:type="string">Linux</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

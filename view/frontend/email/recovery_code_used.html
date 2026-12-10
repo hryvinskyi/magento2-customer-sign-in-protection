@@ -1,0 +1,40 @@
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<!--@subject {{trans "Security alert: a recovery code was used"}} @-->
+<!--@vars {
+"var customer_lines":"Lines about the customer",
+"var line.label":"Label of a line",
+"var line.value":"Value of a line",
+"var codes_left":"Recovery codes left",
+"var ip_address":"Network address",
+"var location":"Location",
+"var device":"Device",
+"var user_agent":"User agent",
+"var happened_at":"Store time",
+"var happened_at_utc":"UTC time"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<p>{{trans "A customer signed in with a recovery code."}}</p>
+<table>
+    <tr><th align="left">{{trans "Recovery codes left"}}</th><td>{{var codes_left}}</td></tr>
+</table>
+<h2>{{trans "Customer"}}</h2>
+<table>
+    {{for line in customer_lines}}<tr><th align="left">{{var line.label}}</th><td>{{var line.value}}</td></tr>{{/for}}
+</table>
+<h2>{{trans "Where it came from"}}</h2>
+<table>
+    <tr><th align="left">{{trans "Network address"}}</th><td>{{var ip_address}}</td></tr>
+    <tr><th align="left">{{trans "Location"}}</th><td>{{var location}}</td></tr>
+    <tr><th align="left">{{trans "Device"}}</th><td>{{var device}}</td></tr>
+    <tr><th align="left">{{trans "User agent"}}</th><td>{{var user_agent}}</td></tr>
+    <tr><th align="left">{{trans "Time"}}</th><td>{{var happened_at}} ({{var happened_at_utc}})</td></tr>
+</table>
+
+{{template config_path="design/email/footer_template"}}

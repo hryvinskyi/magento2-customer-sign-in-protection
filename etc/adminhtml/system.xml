@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="customer_sign_in">
+            <group id="protection" translate="label comment" sortOrder="60" showInDefault="1" showInWebsite="1"
+                   showInStore="1">
+                <label>Protection and Alerts</label>
+                <comment>Wrong second-step codes count towards the account lockout with wrong passwords. How many failures lock an account, and for how long, is set in Customers > Customer Configuration > Password Options.</comment>
+                <field id="alerts_enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1"
+                       showInWebsite="1" canRestore="1">
+                    <label>Send Security Alerts</label>
+                    <comment>Emails the security team when a customer adds or removes a sign-in method, uses a recovery code, or is locked out.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="team_recipients" translate="label comment" type="textarea" sortOrder="20" showInDefault="1"
+                       showInWebsite="1" canRestore="1">
+                    <label>Security Team Emails</label>
+                    <comment>Who reads every alert. Separate addresses with commas.</comment>
+                    <backend_model>Hryvinskyi\CustomerSignInProtection\Model\Config\Backend\EmailListValue</backend_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="alert_sender_identity" translate="label" type="select" sortOrder="30" showInDefault="1"
+                       showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Alert Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="template_factor_added" translate="label" type="select" sortOrder="40" showInDefault="1"
+                       showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Method Added Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="template_factor_removed" translate="label" type="select" sortOrder="41" showInDefault="1"
+                       showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Method Removed Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="template_recovery_code_used" translate="label" type="select" sortOrder="42" showInDefault="1"
+                       showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Recovery Code Used Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="template_account_locked" translate="label" type="select" sortOrder="43" showInDefault="1"
+                       showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Account Locked Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <depends>
+                        <field id="alerts_enabled">1</field>
+                    </depends>
+                </field>
+                <field id="country_header" translate="label comment" type="text" sortOrder="50" showInDefault="1"
+                       canRestore="1">
+                    <label>Country Header</label>
+                    <comment>The request header in which the network in front of the store sends the visitor's country, for the alerts. Leave empty when no such network adds one: a visitor can send any header.</comment>
+                </field>
+                <field id="city_header" translate="label comment" type="text" sortOrder="51" showInDefault="1"
+                       canRestore="1">
+                    <label>City Header</label>
+                    <comment>The request header in which the network in front of the store sends the visitor's city.</comment>
+                </field>
+                <field id="ip_failures_per_hour" translate="label comment" type="text" sortOrder="60"
+                       showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Failed Sign-ins per Network per Hour</label>
+                    <comment>Wrong passwords, unknown email addresses and wrong second-step codes from one network, across all accounts. When reached, sign-ins from that network are refused until the hour has passed. 0 means no limit.</comment>
+                    <backend_model>Hryvinskyi\CustomerSignIn\Model\Config\Backend\NumberOfZeroOrMore</backend_model>
+                    <validate>required-entry validate-digits</validate>
+                </field>
+            </group>
+        </section>
+        <!-- Second-step codes count towards the platform's lockout, so its two numbers are saved only as a whole number of 0 or more -->
+        <section id="customer">
+            <group id="password">
+                <field id="lockout_failures">
+                    <backend_model>Hryvinskyi\CustomerSignInProtection\Model\Config\Backend\LockoutNumberValue</backend_model>
+                </field>
+                <field id="lockout_threshold">
+                    <backend_model>Hryvinskyi\CustomerSignInProtection\Model\Config\Backend\LockoutNumberValue</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>
